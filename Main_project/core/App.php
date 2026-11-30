@@ -2,42 +2,63 @@
 
 class App
 {
-    protected $controller = 'HomeController';
-    protected $method = 'index';
-    protected $params = [];
+    protected string $controllerName = 'HomeController';
+    protected string $method = 'index';
+    protected array $params = [];
 
     public function __construct()
     {
         $url = $this->parseUrl();
 
-        // Controller
-        if (isset($url[0]) && file_exists("../app/controllers/" . ucfirst($url[0]) . "Controller.php")) {
-            $this->controller = ucfirst($url[0]) . "Controller";
-            unset($url[0]);
+        // 1) تحديد اسم الـ Controller
+        if (isset($url[0])) {
+            $candidateController = ucfirst(strtolower($url[0])) . 'Controller';
+            $controllerFile = __DIR__ . '/../app/controllers/' . $candidateController . '.php';
+
+            if (file_exists($controllerFile)) {
+                $this->controllerName = $candidateController;
+                unset($url[0]);
+            }
         }
 
-        require_once "../app/controllers/{$this->controller}.php";
-        $this->controller = new $this->controller;
+        $finalControllerFile = __DIR__ . '/../app/controllers/' . $this->controllerName . '.php';
+        if (!file_exists($finalControllerFile)) {
+            http_response_code(404);
+            exit("Controller file not found: {$this->controllerName}");
+        }
 
-        // Method
+        require_once $finalControllerFile;
+
+        if (!class_exists($this->controllerName)) {
+            http_response_code(500);
+            exit("Controller class not found: {$this->controllerName}");
+        }
+
+        $controllerClass = $this->controllerName;
+        $controllerInstance = new $controllerClass();
+
+        // 2) تحديد الـ Method (الـ Action)
         if (isset($url[1])) {
-            if (method_exists($this->controller, $url[1])) {
+            if (method_exists($controllerInstance, $url[1])) {
                 $this->method = $url[1];
                 unset($url[1]);
             }
         }
 
-        // Params
+        // 3) تجميع الـ Params الباقية
         $this->params = $url ? array_values($url) : [];
 
-        call_user_func_array([$this->controller, $this->method], $this->params);
+        // 4) تنفيذ الدالة وتمرير الباراميترات
+        call_user_func_array([$controllerInstance, $this->method], $this->params);
     }
 
-    private function parseUrl()
+    private function parseUrl(): array
     {
-        if (isset($_GET['url'])) {
-            return explode('/', filter_var(rtrim($_GET['url'], '/'), FILTER_SANITIZE_URL));
+        if (isset($_GET['url']) && $_GET['url'] !== '') {
+            $cleanUrl = filter_var(rtrim($_GET['url'], '/'), FILTER_SANITIZE_URL);
+            return explode('/', $cleanUrl);
         }
+
         return [];
     }
 }

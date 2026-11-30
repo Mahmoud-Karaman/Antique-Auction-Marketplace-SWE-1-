@@ -6,7 +6,7 @@
     <title>Pending Items | Antique Auction Marketplace</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="js/tailwind-config.js"></script>
+    <script src="<?= BASE_URL ?>../app/views/Admin/js/tailwind-config.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
         <nav class="flex flex-row items-center justify-between px-5 py-4">
 
             <!-- Logo -->
-            <a href="admin-dashboard.php" class="font-brand text-gold text-lg md:text-xl lg:text-2xl leading-tight">
+            <a href="<?= BASE_URL ?>index.php?url=admin/dashboard" class="font-brand text-gold text-lg md:text-xl lg:text-2xl leading-tight">
                 Antique Auction Marketplace
             </a>
 
@@ -37,30 +37,29 @@
                     <button id="closeBtn" type="button" class="absolute top-4 right-4 text-3xl leading-none" aria-label="Close menu">&times;</button>
                 </li>
                 <li>
-                    <a href="admin-dashboard.php" class="block py-3 md:py-0 hover:text-gold transition-colors text-white">Home</a>
+                    <a href="<?= BASE_URL ?>index.php?url=admin/dashboard" class="block py-3 md:py-0 hover:text-gold transition-colors text-white">Home</a>
                 </li>
                 <li>
-                    <a href="curator-approvals.php" class="block py-3 md:py-0 hover:text-gold transition-colors text-white">Curator Approvals</a>
+                    <a href="<?= BASE_URL ?>index.php?url=admin/curatorApprovals" class="block py-3 md:py-0 hover:text-gold transition-colors text-white">Curator Approvals</a>
                 </li>
                 <li>
-                    <a href="pending-items.php" class="block py-3 md:py-0 hover:text-gold transition-colors text-gold md:border-b-2 md:border-gold">Pending Items</a>
+                    <a href="<?= BASE_URL ?>index.php?url=admin/pendingItems" class="block py-3 md:py-0 hover:text-gold transition-colors text-gold md:border-b-2 md:border-gold">Pending Items</a>
                 </li>
                 <li>
-                    <a href="live-wall-items.php" class="block py-3 md:py-0 hover:text-gold transition-colors text-white">Live Wall Items</a>
+                    <a href="<?= BASE_URL ?>index.php?url=admin/liveWallItems" class="block py-3 md:py-0 hover:text-gold transition-colors text-white">Live Wall Items</a>
                 </li>
                 <li>
-                    <a href="all-users.php" class="block py-3 md:py-0 hover:text-gold transition-colors text-white">All Users</a>
+                    <a href="<?= BASE_URL ?>index.php?url=admin/allUsers" class="block py-3 md:py-0 hover:text-gold transition-colors text-white">All Users</a>
                 </li>
             </ul>
 
             <!-- Auth buttons + hamburger -->
             <div class="flex flex-row items-center gap-2 md:gap-3">
-                <!-- MVC: point Login / Logout to your auth routes later -->
-                <a href="login.php"
+                <a href="<?= BASE_URL ?>index.php?url=auth/login"
                    class="px-3 py-1.5 text-sm md:px-4 md:py-2 md:text-base rounded-md border border-gold text-gold hover:bg-gold hover:text-ink transition-colors">
                     Login
                 </a>
-                <a href="logout.php"
+                <a href="<?= BASE_URL ?>index.php?url=auth/logout"
                    class="px-3 py-1.5 text-sm md:px-4 md:py-2 md:text-base rounded-md bg-red-700 text-white hover:bg-red-800 transition-colors">
                     Logout
                 </a>
@@ -178,7 +177,7 @@
         <p id="emptyMsg" class="hidden text-center text-gray-600 py-10">No pending items.</p>
     </main>
 
-    <script src="js/navbar.js"></script>
-    <script src="js/pending-items.js"></script>
+    <script src="<?= BASE_URL ?>../app/views/Admin/js/navbar.js"></script>
+    <script src="<?= BASE_URL ?>../app/views/Admin/js/pending-items.js"></script>
 </body>
 </html>
