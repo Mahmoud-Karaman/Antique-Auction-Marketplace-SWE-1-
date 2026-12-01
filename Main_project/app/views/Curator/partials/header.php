@@ -48,6 +48,14 @@ $links = [
     <header class="relative bg-ink text-white">
         <nav class="flex flex-row items-center justify-between px-5 py-4">
 
+            <button id="menuBtn" type="button"
+                    class="mr-3 flex md:hidden flex-col justify-center gap-1 p-2"
+                    aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+                <span class="block w-6 h-0.5 bg-white"></span>
+                <span class="block w-6 h-0.5 bg-white"></span>
+                <span class="block w-6 h-0.5 bg-white"></span>
+            </button>
+
             <a href="<?= BASE_URL ?>index.php?url=curator/dashboard" class="font-brand text-gold text-lg md:text-xl lg:text-2xl leading-tight">
                 Antique Auction Marketplace
             </a>
@@ -76,13 +84,6 @@ $links = [
                     Logout
                 </a>
 
-                <button id="menuBtn" type="button"
-                        class="flex md:hidden flex-col justify-center gap-1 p-2"
-                        aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
-                    <span class="block w-6 h-0.5 bg-white"></span>
-                    <span class="block w-6 h-0.5 bg-white"></span>
-                    <span class="block w-6 h-0.5 bg-white"></span>
-                </button>
             </div>
         </nav>
     </header>
