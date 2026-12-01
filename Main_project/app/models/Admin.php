@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../core/Database.php';
 
 class Admin extends User
 {
-    private PDO $db;
+    private mysqli $db;
 
     public function __construct(
         string $userID = '',
@@ -32,12 +32,15 @@ class Admin extends User
     public function listAllCollectors(): array
     {
         $sql = "SELECT UserId, Name, Email, Phone, City, NationalId
-                FROM dbo.Users
-                WHERE TypeUser = :type";
+                FROM Users
+                WHERE TypeUser = ?";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':type' => 'Collector']);
+        $type = 'Collector';
+        $stmt->bind_param("s", $type);
+        $stmt->execute();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $result = $stmt->get_result();
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 }

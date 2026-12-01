@@ -2,36 +2,40 @@
 
 class Database
 {
-    private static $instance = null;
-    private $pdo;
+    private static ?Database $instance = null;
+    private mysqli $conn;
 
-    private $server = "DESKTOP-BBIQ8JN\\SQLEXPRESS";
-    private $dbname = "Antique";
-    private $username = "";
-    private $password = "";
+    private string $host = "localhost";
+    private string $username = "root";
+    private string $password = "";
+    private string $dbname = "Antique";
 
     private function __construct()
     {
-        try {
-            $dsn = "sqlsrv:Server={$this->server};Database={$this->dbname};TrustServerCertificate=1";
-            $this->pdo = new PDO($dsn, $this->username, $this->password);
-            $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $this->pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            die("Database Connection Failed: " . $e->getMessage());
+        $this->conn = new mysqli(
+            $this->host,
+            $this->username,
+            $this->password,
+            $this->dbname
+        );
+
+        if ($this->conn->connect_error) {
+            die("Database Connection Failed: " . $this->conn->connect_error);
         }
+
+        $this->conn->set_charset("utf8mb4");
     }
 
-    public static function getInstance()
+    public static function getInstance(): Database
     {
-        if (self::$instance == null) {
+        if (self::$instance === null) {
             self::$instance = new Database();
         }
         return self::$instance;
     }
 
-    public function getConnection()
+    public function getConnection(): mysqli
     {
-        return $this->pdo;
+        return $this->conn;
     }
 }
