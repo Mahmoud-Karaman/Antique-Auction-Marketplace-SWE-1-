@@ -1,176 +1,76 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Dec 01, 2026 at 09:30 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.5.12
+DROP DATABASE IF EXISTS `Antique`;
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+CREATE DATABASE `Antique`
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 
+USE `Antique`;
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+CREATE TABLE Users (
+    UserId VARCHAR(40),
+    Name VARCHAR(70) NOT NULL,
+    Email VARCHAR(50) NOT NULL UNIQUE,
+    ThePassword VARCHAR(255) NOT NULL,
+    Phone VARCHAR(14) NOT NULL,
+    City VARCHAR(25) NOT NULL,
+    NationalId VARCHAR(35) NOT NULL UNIQUE,
+    TypeUser VARCHAR(10) NOT NULL,
+    AccountStatus VARCHAR(45),
+    ApprovedByAdmin VARCHAR(40),
 
---
--- Database: `antique`
---
+    CONSTRAINT PK_U PRIMARY KEY (UserId),
+    CONSTRAINT CH_TU_R CHECK (TypeUser IN ('Admin','Collector','Curator')),
+    CONSTRAINT FK_C_A FOREIGN KEY (ApprovedByAdmin) REFERENCES Users(UserId)
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+CREATE TABLE Item (
+    ItemId VARCHAR(40),
+    Description VARCHAR(500) NOT NULL,
+    Title VARCHAR(30) NOT NULL,
+    InitialPrice INT NOT NULL,
+    AuctionStartTime DATETIME NOT NULL,
+    AuctionEndTime DATETIME NOT NULL,
+    Status VARCHAR(15),
+    Image VARCHAR(250),
+    Curator_Id VARCHAR(40) NOT NULL,
+    Admin_Id VARCHAR(40),
+    Category VARCHAR(20) NOT NULL,
 
---
--- Table structure for table `bid`
---
+    CONSTRAINT PK_I PRIMARY KEY (ItemId),
+    CONSTRAINT CH_C CHECK (Category IN ('POTTERY','MANUSCRIPT','JEWELRY','FURNITURE','COINS')),
+    CONSTRAINT FK_I_C FOREIGN KEY (Curator_Id) REFERENCES Users(UserId),
+    CONSTRAINT FK_I_A FOREIGN KEY (Admin_Id) REFERENCES Users(UserId),
+    CONSTRAINT CH_P CHECK (InitialPrice > 0),
+    CONSTRAINT CH_T CHECK (AuctionEndTime > AuctionStartTime),
+    CONSTRAINT CH_S CHECK (Status IN ('Pending','Active','Sold','Rejected')),
+    CONSTRAINT CH_AD CHECK (Admin_Id IS NULL OR Status IS NOT NULL)
+) ENGINE=InnoDB;
 
-CREATE TABLE `bid` (
-  `BidId` varchar(40) NOT NULL,
-  `Amount` int(11) NOT NULL,
-  `TimeTamp` datetime NOT NULL,
-  `CollectorId` varchar(40) NOT NULL,
-  `ItemId` varchar(40) NOT NULL
-) ;
+CREATE TABLE Bid (
+    BidId VARCHAR(40),
+    Amount INT NOT NULL,
+    TimeTamp DATETIME NOT NULL,
+    CollectorId VARCHAR(40) NOT NULL,
+    ItemId VARCHAR(40) NOT NULL,
 
--- --------------------------------------------------------
+    CONSTRAINT PK_B PRIMARY KEY (BidId),
+    CONSTRAINT FK_B_C FOREIGN KEY (CollectorId) REFERENCES Users(UserId),
+    CONSTRAINT FK_B_I FOREIGN KEY (ItemId) REFERENCES Item(ItemId) ON DELETE CASCADE,
+    CONSTRAINT CH_A CHECK (Amount > 0)
+) ENGINE=InnoDB;
 
---
--- Table structure for table `item`
---
+CREATE TABLE Tag (
+    TagId VARCHAR(45),
+    KeyWord VARCHAR(35) NOT NULL UNIQUE,
 
-CREATE TABLE `item` (
-  `ItemId` varchar(40) NOT NULL,
-  `Description` varchar(500) NOT NULL,
-  `Title` varchar(30) NOT NULL,
-  `InitialPrice` int(11) NOT NULL,
-  `AuctionStartTime` datetime NOT NULL,
-  `AuctionEndTime` datetime NOT NULL,
-  `Status` varchar(15) DEFAULT NULL,
-  `Image` varchar(250) DEFAULT NULL,
-  `Curator_Id` varchar(40) NOT NULL,
-  `Admin_Id` varchar(40) DEFAULT NULL,
-  `Category` varchar(20) NOT NULL
-) ;
+    CONSTRAINT PK_T PRIMARY KEY (TagId)
+) ENGINE=InnoDB;
 
--- --------------------------------------------------------
+CREATE TABLE Item_Tags (
+    TagId VARCHAR(45),
+    ItemId VARCHAR(40),
 
---
--- Table structure for table `item_tags`
---
-
-CREATE TABLE `item_tags` (
-  `TagId` varchar(45) NOT NULL,
-  `ItemId` varchar(40) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `tag`
---
-
-CREATE TABLE `tag` (
-  `TagId` varchar(45) NOT NULL,
-  `KeyWord` varchar(35) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `users`
---
-
-CREATE TABLE `users` (
-  `UserId` varchar(40) NOT NULL,
-  `Name` varchar(70) NOT NULL,
-  `Email` varchar(50) NOT NULL,
-  `ThePassword` varchar(255) NOT NULL,
-  `Phone` varchar(14) NOT NULL,
-  `City` varchar(25) NOT NULL,
-  `NationalId` varchar(35) NOT NULL,
-  `TypeUser` varchar(10) NOT NULL,
-  `AccountStatus` varchar(45) DEFAULT NULL,
-  `ApprovedByAdmin` varchar(40) DEFAULT NULL
-) ;
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `bid`
---
-ALTER TABLE `bid`
-  ADD PRIMARY KEY (`BidId`),
-  ADD KEY `FK_B_C` (`CollectorId`),
-  ADD KEY `FK_B_I` (`ItemId`);
-
---
--- Indexes for table `item`
---
-ALTER TABLE `item`
-  ADD PRIMARY KEY (`ItemId`),
-  ADD KEY `FK_I_C` (`Curator_Id`),
-  ADD KEY `FK_I_A` (`Admin_Id`);
-
---
--- Indexes for table `item_tags`
---
-ALTER TABLE `item_tags`
-  ADD PRIMARY KEY (`TagId`,`ItemId`),
-  ADD KEY `FK_IT_I` (`ItemId`);
-
---
--- Indexes for table `tag`
---
-ALTER TABLE `tag`
-  ADD PRIMARY KEY (`TagId`),
-  ADD UNIQUE KEY `KeyWord` (`KeyWord`);
-
---
--- Indexes for table `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`UserId`),
-  ADD UNIQUE KEY `Email` (`Email`),
-  ADD UNIQUE KEY `NationalId` (`NationalId`),
-  ADD KEY `FK_C_A` (`ApprovedByAdmin`);
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `bid`
---
-ALTER TABLE `bid`
-  ADD CONSTRAINT `FK_B_C` FOREIGN KEY (`CollectorId`) REFERENCES `users` (`UserId`),
-  ADD CONSTRAINT `FK_B_I` FOREIGN KEY (`ItemId`) REFERENCES `item` (`ItemId`) ON DELETE CASCADE;
-
---
--- Constraints for table `item`
---
-ALTER TABLE `item`
-  ADD CONSTRAINT `FK_I_A` FOREIGN KEY (`Admin_Id`) REFERENCES `users` (`UserId`),
-  ADD CONSTRAINT `FK_I_C` FOREIGN KEY (`Curator_Id`) REFERENCES `users` (`UserId`);
-
---
--- Constraints for table `item_tags`
---
-ALTER TABLE `item_tags`
-  ADD CONSTRAINT `FK_IT_I` FOREIGN KEY (`ItemId`) REFERENCES `item` (`ItemId`),
-  ADD CONSTRAINT `FK_IT_T` FOREIGN KEY (`TagId`) REFERENCES `tag` (`TagId`);
-
---
--- Constraints for table `users`
---
-ALTER TABLE `users`
-  ADD CONSTRAINT `FK_C_A` FOREIGN KEY (`ApprovedByAdmin`) REFERENCES `users` (`UserId`);
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+    CONSTRAINT PK_IT PRIMARY KEY (TagId, ItemId),
+    CONSTRAINT FK_IT_T FOREIGN KEY (TagId) REFERENCES Tag(TagId),
+    CONSTRAINT FK_IT_I FOREIGN KEY (ItemId) REFERENCES Item(ItemId)
+) ENGINE=InnoDB;
