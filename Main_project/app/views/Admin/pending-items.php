@@ -84,98 +84,50 @@
 
         <!-- Item cards: 1 per row on phone, 2 on tablet, 3 on laptop -->
         <section id="itemsList" class="flex flex-row flex-wrap gap-4">
-            <!-- MVC: Loop dynamic pending items from Controller here later (first 3 for now) -->
-            <article class="item-card flex flex-col gap-3 w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.75rem)] bg-white border border-sand rounded-xl p-4"
-                     data-id="1">
+            <?php foreach ($items as $item): ?>
+                <article class="item-card flex flex-col gap-3 w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.75rem)] bg-white border border-sand rounded-xl p-4"
+                         data-id="<?= htmlspecialchars($item['ItemId'], ENT_QUOTES, 'UTF-8') ?>">
 
-                <!-- Photo + category badge -->
-                <div class="relative h-48 md:h-56 rounded-lg overflow-hidden bg-sand">
-                    <!-- MVC: Put the item photo here later, e.g. <img src="..." alt="Antique Clay Vase" class="w-full h-full object-cover"> -->
-                    <span class="absolute bottom-0 left-0 px-3 py-1 bg-yellow-300 font-bold uppercase text-sm md:text-base rounded-tr-lg">Pottery</span>
-                </div>
+                    <div class="relative h-48 md:h-56 rounded-lg overflow-hidden bg-sand">
+                        <?php if (!empty($item['Image'])): ?>
+                            <img src="<?= BASE_URL ?>uploads/items/<?= htmlspecialchars($item['Image'], ENT_QUOTES, 'UTF-8') ?>"
+                                 alt="<?= htmlspecialchars($item['Title'], ENT_QUOTES, 'UTF-8') ?>"
+                                 class="w-full h-full object-cover">
+                        <?php endif; ?>
+                        <span class="absolute bottom-0 left-0 px-3 py-1 bg-yellow-300 font-bold uppercase text-sm md:text-base rounded-tr-lg">
+                            <?= htmlspecialchars($item['Category'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    </div>
 
-                <!-- Details -->
-                <div class="flex flex-col gap-1">
-                    <h2 class="text-lg md:text-xl font-bold">Antique Clay Vase</h2>
-                    <p>By Youssef Al-Khalidi</p>
-                    <p>Initial Price: $1,200</p>
-                    <p>Start/End: 16/12/2026 – 01/01/2027</p>
-                </div>
+                    <div class="flex flex-col gap-1">
+                        <h2 class="text-lg md:text-xl font-bold">
+                            <?= htmlspecialchars($item['Title'], ENT_QUOTES, 'UTF-8') ?>
+                        </h2>
+                        <p>By <?= htmlspecialchars($item['CuratorName'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <p>Initial Price: $<?= number_format((float) $item['InitialPrice']) ?></p>
+                        <p>
+                            Start/End:
+                            <?= date('d/m/Y', strtotime($item['AuctionStartTime'])) ?>
+                            – <?= date('d/m/Y', strtotime($item['AuctionEndTime'])) ?>
+                        </p>
+                    </div>
 
-                <!-- Actions -->
-                <div class="flex flex-row gap-3 mt-auto pt-2">
-                    <button type="button" data-action="approve"
-                            class="action-btn flex-1 py-2 rounded-md bg-green-700 text-white font-medium hover:bg-green-800 transition-colors">
-                        Approve &amp; Publish
-                    </button>
-                    <button type="button" data-action="reject"
-                            class="action-btn flex-1 py-2 rounded-md border border-red-700 text-red-700 font-medium hover:bg-red-50 transition-colors">
-                        Reject
-                    </button>
-                </div>
-            </article>
-            <article class="item-card flex flex-col gap-3 w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.75rem)] bg-white border border-sand rounded-xl p-4"
-                     data-id="2">
-
-                <!-- Photo + category badge -->
-                <div class="relative h-48 md:h-56 rounded-lg overflow-hidden bg-sand">
-                    <!-- MVC: Put the item photo here later, e.g. <img src="..." alt="Ottoman Handwritten Manuscript" class="w-full h-full object-cover"> -->
-                    <span class="absolute bottom-0 left-0 px-3 py-1 bg-yellow-300 font-bold uppercase text-sm md:text-base rounded-tr-lg">Manuscript</span>
-                </div>
-
-                <!-- Details -->
-                <div class="flex flex-col gap-1">
-                    <h2 class="text-lg md:text-xl font-bold">Ottoman Handwritten Manuscript</h2>
-                    <p>By Mona Ahmed</p>
-                    <p>Initial Price: $1,200</p>
-                    <p>Start/End: 16/12/2026 – 01/01/2027</p>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex flex-row gap-3 mt-auto pt-2">
-                    <button type="button" data-action="approve"
-                            class="action-btn flex-1 py-2 rounded-md bg-green-700 text-white font-medium hover:bg-green-800 transition-colors">
-                        Approve &amp; Publish
-                    </button>
-                    <button type="button" data-action="reject"
-                            class="action-btn flex-1 py-2 rounded-md border border-red-700 text-red-700 font-medium hover:bg-red-50 transition-colors">
-                        Reject
-                    </button>
-                </div>
-            </article>
-            <article class="item-card flex flex-col gap-3 w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.75rem)] bg-white border border-sand rounded-xl p-4"
-                     data-id="3">
-
-                <!-- Photo + category badge -->
-                <div class="relative h-48 md:h-56 rounded-lg overflow-hidden bg-sand">
-                    <!-- MVC: Put the item photo here later, e.g. <img src="..." alt="Ornamental Bronze Dish" class="w-full h-full object-cover"> -->
-                    <span class="absolute bottom-0 left-0 px-3 py-1 bg-yellow-300 font-bold uppercase text-sm md:text-base rounded-tr-lg">Bronze</span>
-                </div>
-
-                <!-- Details -->
-                <div class="flex flex-col gap-1">
-                    <h2 class="text-lg md:text-xl font-bold">Ornamental Bronze Dish</h2>
-                    <p>By Sameh Mohamed</p>
-                    <p>Initial Price: $1,800</p>
-                    <p>Start/End: 16/12/2026 – 01/01/2027</p>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex flex-row gap-3 mt-auto pt-2">
-                    <button type="button" data-action="approve"
-                            class="action-btn flex-1 py-2 rounded-md bg-green-700 text-white font-medium hover:bg-green-800 transition-colors">
-                        Approve &amp; Publish
-                    </button>
-                    <button type="button" data-action="reject"
-                            class="action-btn flex-1 py-2 rounded-md border border-red-700 text-red-700 font-medium hover:bg-red-50 transition-colors">
-                        Reject
-                    </button>
-                </div>
-            </article>
+                    <div class="flex flex-row gap-3 mt-auto pt-2">
+                        <button type="button" data-action="approve"
+                                class="action-btn flex-1 py-2 rounded-md bg-green-700 text-white font-medium hover:bg-green-800 transition-colors">
+                            Approve &amp; Publish
+                        </button>
+                        <button type="button" data-action="reject"
+                                class="action-btn flex-1 py-2 rounded-md border border-red-700 text-red-700 font-medium hover:bg-red-50 transition-colors">
+                            Reject
+                        </button>
+                    </div>
+                </article>
+            <?php endforeach; ?>
         </section>
 
         <!-- Shown by JS when every card has been handled -->
-        <p id="emptyMsg" class="hidden text-center text-gray-600 py-10">No pending items.</p>
+        <p id="emptyMsg" class="<?= empty($items) ? '' : 'hidden' ?> text-center text-gray-600 py-10">No pending items.</p>
     </main>
 
     <script src="<?= BASE_URL ?>../app/views/Admin/js/navbar.js"></script>

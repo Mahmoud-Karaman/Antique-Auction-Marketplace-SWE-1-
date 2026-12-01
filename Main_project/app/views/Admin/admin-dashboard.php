@@ -83,26 +83,25 @@
     <main class="px-5 py-6">
 
         <!-- Stat cards: 1 per row on phone, 2 per row on tablet, 4 in one row on laptop -->
-        <!-- MVC: Replace the numbers with counts from the Controller later -->
         <section class="flex flex-row flex-wrap lg:flex-nowrap gap-4 mb-6">
             <article class="flex flex-col justify-between gap-2 w-full sm:w-[calc(50%-0.5rem)] lg:w-auto lg:flex-1 bg-white border border-sand rounded-xl p-5">
                 <h2 class="text-lg">Pending Curators:</h2>
-                <p id="stat-curators" class="text-4xl font-bold">3</p>
+                <p class="text-4xl font-bold"><?= $stats['pendingCurators'] ?></p>
                 <p class="text-gray-700">Review requests</p>
             </article>
             <article class="flex flex-col justify-between gap-2 w-full sm:w-[calc(50%-0.5rem)] lg:w-auto lg:flex-1 bg-white border border-sand rounded-xl p-5">
                 <h2 class="text-lg">Pending Items:</h2>
-                <p id="stat-items" class="text-4xl font-bold">5</p>
+                <p class="text-4xl font-bold"><?= $stats['pendingItems'] ?></p>
                 <p class="text-gray-700">Need approval</p>
             </article>
             <article class="flex flex-col justify-between gap-2 w-full sm:w-[calc(50%-0.5rem)] lg:w-auto lg:flex-1 bg-white border border-sand rounded-xl p-5">
                 <h2 class="text-lg">Live Auctions:</h2>
-                <p id="stat-live" class="text-4xl font-bold">24</p>
+                <p class="text-4xl font-bold"><?= $stats['liveAuctions'] ?></p>
                 <p class="text-gray-700">Currently on Wall</p>
             </article>
             <article class="flex flex-col justify-between gap-2 w-full sm:w-[calc(50%-0.5rem)] lg:w-auto lg:flex-1 bg-white border border-sand rounded-xl p-5">
                 <h2 class="text-lg">Total Users:</h2>
-                <p id="stat-users" class="text-4xl font-bold">142</p>
+                <p class="text-4xl font-bold"><?= $stats['totalUsers'] ?></p>
                 <p class="text-gray-700">Active on platform</p>
             </article>
         </section>
@@ -117,46 +116,26 @@
                     <table class="w-full text-left">
                         <thead class="bg-sand">
                             <tr>
-                                <th class="px-2 py-3 md:px-5 font-medium">Artist</th>
-                                <th class="px-2 py-3 md:px-5 font-medium">Date</th>
-                                <th class="px-2 py-3 md:px-5 font-medium">Action</th>
+                                <th class="px-2 py-3 md:px-5 font-medium">Curator</th>
+                                <th class="px-2 py-3 md:px-5 font-medium">Email</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- MVC: Loop dynamic curator requests from Controller here later -->
-                            <tr class="border-t border-sand" data-type="curator" data-id="1">
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Youssef Al-Khalidi</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">18/11/2026</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4">
-                                    <button type="button"
-                                            class="review-btn px-3 py-2 text-sm md:text-base rounded-md bg-sand border border-gold hover:bg-gold transition-colors"
-                                            data-name="Youssef Al-Khalidi">
-                                        Quick Review
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr class="border-t border-sand" data-type="curator" data-id="2">
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Mona Ahmed</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">20/11/2026</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4">
-                                    <button type="button"
-                                            class="review-btn px-3 py-2 text-sm md:text-base rounded-md bg-sand border border-gold hover:bg-gold transition-colors"
-                                            data-name="Mona Ahmed">
-                                        Quick Review
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr class="border-t border-sand" data-type="curator" data-id="3">
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Sameh Mohamed</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">15/11/2026</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4">
-                                    <button type="button"
-                                            class="review-btn px-3 py-2 text-sm md:text-base rounded-md bg-sand border border-gold hover:bg-gold transition-colors"
-                                            data-name="Sameh Mohamed">
-                                        Quick Review
-                                    </button>
-                                </td>
-                            </tr>
+                            <?php foreach ($stats['latestPendingCurators'] as $curator): ?>
+                                <tr class="border-t border-sand">
+                                    <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">
+                                        <?= htmlspecialchars($curator['Name'], ENT_QUOTES, 'UTF-8') ?>
+                                    </td>
+                                    <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">
+                                        <?= htmlspecialchars($curator['Email'], ENT_QUOTES, 'UTF-8') ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <?php if (empty($stats['latestPendingCurators'])): ?>
+                                <tr class="border-t border-sand">
+                                    <td colspan="2" class="px-5 py-6 text-center text-gray-600">No pending curator requests.</td>
+                                </tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -174,44 +153,24 @@
                             <tr>
                                 <th class="px-2 py-3 md:px-5 font-medium">Item</th>
                                 <th class="px-2 py-3 md:px-5 font-medium">Artist</th>
-                                <th class="px-2 py-3 md:px-5 font-medium">Status</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- MVC: Loop dynamic pending items from Controller here later -->
-                            <tr class="border-t border-sand" data-type="item" data-id="1">
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Antique Clay Vase</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Youssef Al-Khalidi</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4">
-                                    <button type="button"
-                                            class="review-btn px-3 py-1 text-sm md:text-base rounded-full bg-yellow-300 hover:bg-yellow-400 transition-colors"
-                                            data-name="Antique Clay Vase">
-                                        In Review
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr class="border-t border-sand" data-type="item" data-id="2">
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Ancient Manuscript</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Mona Ahmed</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4">
-                                    <button type="button"
-                                            class="review-btn px-3 py-1 text-sm md:text-base rounded-full bg-yellow-300 hover:bg-yellow-400 transition-colors"
-                                            data-name="Ancient Manuscript">
-                                        In Review
-                                    </button>
-                                </td>
-                            </tr>
-                            <tr class="border-t border-sand" data-type="item" data-id="3">
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Ornamental Bronze Dish</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">Sameh Mohamed</td>
-                                <td class="px-2 py-3 md:px-5 md:py-4">
-                                    <button type="button"
-                                            class="review-btn px-3 py-1 text-sm md:text-base rounded-full bg-yellow-300 hover:bg-yellow-400 transition-colors"
-                                            data-name="Ornamental Bronze Dish">
-                                        In Review
-                                    </button>
-                                </td>
-                            </tr>
+                            <?php foreach ($stats['latestPendingItems'] as $item): ?>
+                                <tr class="border-t border-sand">
+                                    <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">
+                                        <?= htmlspecialchars($item['Title'], ENT_QUOTES, 'UTF-8') ?>
+                                    </td>
+                                    <td class="px-2 py-3 md:px-5 md:py-4 text-sm md:text-base">
+                                        <?= htmlspecialchars($item['CuratorName'], ENT_QUOTES, 'UTF-8') ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <?php if (empty($stats['latestPendingItems'])): ?>
+                                <tr class="border-t border-sand">
+                                    <td colspan="2" class="px-5 py-6 text-center text-gray-600">No pending items.</td>
+                                </tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -219,20 +178,6 @@
         </section>
     </main>
 
-    <!-- ===================== REVIEW MODAL ===================== -->
-    <div id="reviewModal" class="hidden fixed inset-0 items-center justify-center bg-black/50 p-4 z-30" role="dialog" aria-modal="true">
-        <div class="bg-white rounded-xl p-6 w-full max-w-sm">
-            <h3 id="modalTitle" class="text-xl font-bold mb-1">Review</h3>
-            <p id="modalName" class="text-gray-700 mb-5"></p>
-            <div class="flex flex-row gap-3">
-                <button id="approveBtn" type="button" class="flex-1 py-2 rounded-md bg-green-700 text-white hover:bg-green-800 transition-colors">Approve</button>
-                <button id="rejectBtn"  type="button" class="flex-1 py-2 rounded-md bg-red-700 text-white hover:bg-red-800 transition-colors">Reject</button>
-                <button id="cancelBtn"  type="button" class="flex-1 py-2 rounded-md bg-sand hover:bg-gold transition-colors">Cancel</button>
-            </div>
-        </div>
-    </div>
-
     <script src="<?= BASE_URL ?>../app/views/Admin/js/navbar.js"></script>
-    <script src="<?= BASE_URL ?>../app/views/Admin/js/admin-dashboard.js"></script>
 </body>
 </html>

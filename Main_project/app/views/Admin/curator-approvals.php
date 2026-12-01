@@ -116,70 +116,49 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- MVC: Loop dynamic curators from Controller here later (first 3 for now) -->
-                        <tr class="curator-row border-t border-sand text-sm md:text-base"
-                            data-id="1" data-status="pending"
-                            data-search="youssef al-khalidi youssef@mail.com +20 100 000 0001 cairo nid-846200">
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Youssef Al-Khalidi</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
-                                youssef@mail.com<br>
-                                <span class="text-gray-600">+20 100 000 0001</span>
-                            </td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">Cairo</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">NID-846200</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <span class="status-badge px-3 py-1 rounded-full bg-yellow-300">Pending</span>
-                            </td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <div class="actions flex flex-col gap-1 w-24">
-                                    <button type="button" data-action="approved" class="action-btn py-1 rounded-md bg-green-700 text-white hover:bg-green-800 transition-colors">Approve</button>
-                                    <button type="button" data-action="rejected" class="action-btn py-1 rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">Reject</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr class="curator-row border-t border-sand text-sm md:text-base"
-                            data-id="2" data-status="pending"
-                            data-search="mona ahmed mona@mail.com +20 100 000 0002 alexandria nid-842010">
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Mona Ahmed</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
-                                mona@mail.com<br>
-                                <span class="text-gray-600">+20 100 000 0002</span>
-                            </td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">Alexandria</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">NID-842010</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <span class="status-badge px-3 py-1 rounded-full bg-yellow-300">Pending</span>
-                            </td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <div class="actions flex flex-col gap-1 w-24">
-                                    <button type="button" data-action="approved" class="action-btn py-1 rounded-md bg-green-700 text-white hover:bg-green-800 transition-colors">Approve</button>
-                                    <button type="button" data-action="rejected" class="action-btn py-1 rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">Reject</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr class="curator-row border-t border-sand text-sm md:text-base"
-                            data-id="3" data-status="pending"
-                            data-search="sameh mohamed sameh@mail.com +20 100 000 0003 giza nid-840210">
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Sameh Mohamed</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
-                                sameh@mail.com<br>
-                                <span class="text-gray-600">+20 100 000 0003</span>
-                            </td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">Giza</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">NID-840210</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <span class="status-badge px-3 py-1 rounded-full bg-yellow-300">Pending</span>
-                            </td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <div class="actions flex flex-col gap-1 w-24">
-                                    <button type="button" data-action="approved" class="action-btn py-1 rounded-md bg-green-700 text-white hover:bg-green-800 transition-colors">Approve</button>
-                                    <button type="button" data-action="rejected" class="action-btn py-1 rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">Reject</button>
-                                </div>
-                            </td>
-                        </tr>
+                        <?php foreach ($curators as $curator): ?>
+                            <?php
+                                $searchText = strtolower(
+                                    $curator['Name'] . ' ' .
+                                    $curator['Email'] . ' ' .
+                                    $curator['Phone'] . ' ' .
+                                    $curator['City'] . ' ' .
+                                    $curator['NationalId']
+                                );
+                            ?>
+                            <tr class="curator-row border-t border-sand text-sm md:text-base"
+                                data-id="<?= htmlspecialchars($curator['UserId'], ENT_QUOTES, 'UTF-8') ?>"
+                                data-status="pending"
+                                data-search="<?= htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8') ?>">
+                                <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
+                                    <?= htmlspecialchars($curator['Name'], ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
+                                    <?= htmlspecialchars($curator['Email'], ENT_QUOTES, 'UTF-8') ?><br>
+                                    <span class="text-gray-600">
+                                        <?= htmlspecialchars($curator['Phone'], ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4">
+                                    <?= htmlspecialchars($curator['City'], ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
+                                    <?= htmlspecialchars($curator['NationalId'], ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4">
+                                    <span class="status-badge px-3 py-1 rounded-full bg-yellow-300">Pending</span>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4">
+                                    <div class="actions flex flex-col gap-1 w-24">
+                                        <button type="button" data-action="approved" class="action-btn py-1 rounded-md bg-green-700 text-white hover:bg-green-800 transition-colors">Approve</button>
+                                        <button type="button" data-action="rejected" class="action-btn py-1 rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">Reject</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
 
                         <!-- Shown by JS when nothing matches the tab/search -->
-                        <tr id="emptyRow" class="hidden border-t border-sand">
+                        <tr id="emptyRow" class="<?= empty($curators) ? '' : 'hidden' ?> border-t border-sand">
                             <td colspan="6" class="px-5 py-6 text-center text-gray-600">No curators found.</td>
                         </tr>
                     </tbody>

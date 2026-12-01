@@ -102,52 +102,45 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- MVC: Loop dynamic live wall items from Controller here later (first 3 for now) -->
-                        <tr class="item-row border-t border-sand text-sm md:text-base"
-                            data-id="1" data-title="Imperial Persian Rug"
-                            data-search="imperial persian rug sameh al-kahf $1,800 28/11/2026 05/12/2026">
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Imperial Persian Rug</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Sameh Al-Kahf</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">$1,800</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">28/11/2026 – 05/12/2026</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <button type="button"
-                                        class="remove-btn px-3 py-2 text-sm md:text-base whitespace-nowrap rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">
-                                    Remove from Wall
-                                </button>
-                            </td>
-                        </tr>
-                        <tr class="item-row border-t border-sand text-sm md:text-base"
-                            data-id="2" data-title="Bronze Incense Burner"
-                            data-search="bronze incense burner mona ahmed $1,800 28/11/2026 05/12/2026">
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Bronze Incense Burner</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Mona Ahmed</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">$1,800</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">28/11/2026 – 05/12/2026</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <button type="button"
-                                        class="remove-btn px-3 py-2 text-sm md:text-base whitespace-nowrap rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">
-                                    Remove from Wall
-                                </button>
-                            </td>
-                        </tr>
-                        <tr class="item-row border-t border-sand text-sm md:text-base"
-                            data-id="3" data-title="Antique Clay Vase"
-                            data-search="antique clay vase youssef al-khalidi $1,200 28/11/2026 05/12/2026">
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Antique Clay Vase</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">Youssef Al-Khalidi</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">$1,200</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">28/11/2026 – 05/12/2026</td>
-                            <td class="px-3 py-3 md:px-5 md:py-4">
-                                <button type="button"
-                                        class="remove-btn px-3 py-2 text-sm md:text-base whitespace-nowrap rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">
-                                    Remove from Wall
-                                </button>
-                            </td>
-                        </tr>
+                        <?php foreach ($items as $item): ?>
+                            <?php
+                                $startDate = date('d/m/Y', strtotime($item['AuctionStartTime']));
+                                $endDate = date('d/m/Y', strtotime($item['AuctionEndTime']));
+                                $searchText = strtolower(
+                                    $item['Title'] . ' ' .
+                                    $item['CuratorName'] . ' ' .
+                                    number_format((float) $item['InitialPrice']) . ' ' .
+                                    $startDate . ' ' .
+                                    $endDate
+                                );
+                            ?>
+                            <tr class="item-row border-t border-sand text-sm md:text-base"
+                                data-id="<?= htmlspecialchars($item['ItemId'], ENT_QUOTES, 'UTF-8') ?>"
+                                data-title="<?= htmlspecialchars($item['Title'], ENT_QUOTES, 'UTF-8') ?>"
+                                data-search="<?= htmlspecialchars($searchText, ENT_QUOTES, 'UTF-8') ?>">
+                                <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
+                                    <?= htmlspecialchars($item['Title'], ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
+                                    <?= htmlspecialchars($item['CuratorName'], ENT_QUOTES, 'UTF-8') ?>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4">
+                                    $<?= number_format((float) $item['InitialPrice']) ?>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4 whitespace-nowrap">
+                                    <?= $startDate ?> – <?= $endDate ?>
+                                </td>
+                                <td class="px-3 py-3 md:px-5 md:py-4">
+                                    <button type="button"
+                                            class="remove-btn px-3 py-2 text-sm md:text-base whitespace-nowrap rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">
+                                        Remove from Wall
+                                    </button>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
 
                         <!-- Shown by JS when nothing matches the search / all removed -->
-                        <tr id="emptyRow" class="hidden border-t border-sand">
+                        <tr id="emptyRow" class="<?= empty($items) ? '' : 'hidden' ?> border-t border-sand">
                             <td colspan="5" class="px-5 py-6 text-center text-gray-600">No items found.</td>
                         </tr>
                     </tbody>
