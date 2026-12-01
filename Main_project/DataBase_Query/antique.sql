@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 01, 2026 at 08:50 PM
+-- Generation Time: Dec 01, 2026 at 09:30 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.5.12
 
@@ -88,24 +88,13 @@ CREATE TABLE `users` (
   `Name` varchar(70) NOT NULL,
   `Email` varchar(50) NOT NULL,
   `ThePassword` varchar(255) NOT NULL,
-  `Phone` varchar(20) NOT NULL,
+  `Phone` varchar(14) NOT NULL,
   `City` varchar(25) NOT NULL,
   `NationalId` varchar(35) NOT NULL,
   `TypeUser` varchar(10) NOT NULL,
   `AccountStatus` varchar(45) DEFAULT NULL,
   `ApprovedByAdmin` varchar(40) DEFAULT NULL
 ) ;
-
---
--- Dumping data for table `users`
---
-
-INSERT INTO `users` (`UserId`, `Name`, `Email`, `ThePassword`, `Phone`, `City`, `NationalId`, `TypeUser`, `AccountStatus`, `ApprovedByAdmin`) VALUES
-('ADM-001', 'Mahmoud Admin', 'admin@antique.com', 'admin123', '01000000000', 'Cairo', '29901010100001', 'Admin', 'Active', NULL),
-('COL-001', 'Youssef Al-Khalidi', 'youssef@mail.com', '123456', '01012345671', 'Cairo', '30105120100112', 'Collector', 'Active', 'ADM-001'),
-('COL-002', 'Mona Ahmed', 'mona@mail.com', '123456', '01123456782', 'Alexandria', '30208150200334', 'Collector', 'Active', 'ADM-001'),
-('COL-003', 'Omar Khaled', 'omar@mail.com', '123456', '01234567893', 'Giza', '30011202100556', 'Collector', 'Active', 'ADM-001'),
-('CUR-001', 'Sara Hassan', 'sara@antique.com', '123456', '01555555554', 'Cairo', '29803100100778', 'Curator', 'Pending', NULL);
 
 --
 -- Indexes for dumped tables
