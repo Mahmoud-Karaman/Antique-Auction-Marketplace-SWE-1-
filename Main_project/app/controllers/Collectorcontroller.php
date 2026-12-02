@@ -12,7 +12,7 @@ class CollectorController
         $this->model = new CollectorModel($conn);
     }
 
-    // 1) فلترة القطع بالكاتيجوري أو التاج
+    
     public function filterItems(string $category = '', string $tag = ''): array
     {
         $category = trim($category);
@@ -74,7 +74,7 @@ class CollectorController
     }
 }
 
-/** @var mysqli $conn */
+
 $controller = new CollectorController($conn);
 $feedback = null;
 
