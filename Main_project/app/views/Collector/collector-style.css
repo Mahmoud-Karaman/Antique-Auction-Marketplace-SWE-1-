@@ -1,0 +1,269 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #F8F5F0;
+    color: #2B2118;
+}
+
+.topbar {
+    background-color: #241711;
+    color: #F5EFE6;
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand-title {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.nav-links a {
+    color: #E5D9C8;
+    text-decoration: none;
+    margin-left: 22px;
+    font-size: 14px;
+}
+
+.nav-links a.active,
+.nav-links a:hover {
+    color: #F0C674;
+    border-bottom: 2px solid #F0C674;
+    padding-bottom: 4px;
+}
+
+.container {
+    max-width: 1180px;
+    margin: 28px auto;
+    padding: 0 20px;
+}
+
+.filter-box {
+    background: #FFFFFF;
+    border: 1px solid #EAE3D9;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-group label {
+    font-size: 13px;
+    color: #6E6259;
+    font-weight: 600;
+}
+
+.filter-group select,
+.filter-group input,
+.bid-form input {
+    padding: 9px 12px;
+    border: 1px solid #D9CFC2;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #FCFBF9;
+}
+
+.btn {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: #241711;
+    color: #FFFFFF;
+}
+
+.btn-secondary {
+    background-color: #EFE8DD;
+    color: #2B2118;
+}
+
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.alert-success {
+    background-color: #E6F4EA;
+    color: #1E6B38;
+    border: 1px solid #B7E1C4;
+}
+
+.alert-error {
+    background-color: #FCE8E6;
+    color: #A50E0E;
+    border: 1px solid #FAD2CF;
+}
+
+.items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+}
+
+.item-card {
+    background: #FFFFFF;
+    border: 1px solid #EAE3D9;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.item-image-box {
+    width: 100%;
+    height: 190px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #FAF7F2;
+    border: 1px solid #EAE3D9;
+    margin-bottom: 12px;
+}
+
+.item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.badge-cat {
+    background-color: #F4ECE1;
+    color: #6D4C3D;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-status {
+    background-color: #E8F5E9;
+    color: #2E7D32;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.item-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #241711;
+}
+
+.item-desc {
+    font-size: 14px;
+    color: #5C5147;
+    line-height: 1.5;
+}
+
+.item-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.tag-pill {
+    background-color: #F4EFE6;
+    color: #5C4B3E;
+    border: 1px solid #E2D8C8;
+    padding: 3px 9px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tag-pill:hover {
+    background-color: #241711;
+    color: #F5EFE6;
+    border-color: #241711;
+}
+
+.meta-info {
+    font-size: 13px;
+    color: #6E6259;
+    background: #FAF7F2;
+    padding: 10px 12px;
+    border-radius: 8px;
+    line-height: 1.7;
+}
+
+.bid-form {
+    display: flex;
+    gap: 8px;
+}
+
+.bid-form input {
+    width: 100%;
+}
+
+.card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid #F0EAE1;
+}
+
+.panel {
+    background: #FFFFFF;
+    border: 1px solid #EAE3D9;
+    border-radius: 10px;
+    padding: 22px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+}
+
+th {
+    background-color: #F5EFE6;
+    color: #5A4A3F;
+    text-align: left;
+    padding: 12px;
+    font-size: 13px;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #EFE9E0;
+    font-size: 14px;
+}
