@@ -63,7 +63,7 @@ class CollectorModel
         return $items;
     }
 
-    
+   
     public function getItemById($itemId)
     {
         $safeId = mysqli_real_escape_string($this->conn, $itemId);
@@ -79,7 +79,7 @@ class CollectorModel
         return ($result && mysqli_num_rows($result) > 0) ? mysqli_fetch_assoc($result) : null;
     }
 
-    // إضافة مزايدة جديدة في جدول Bid
+    
     public function insertBid($bidId, $amount, $collectorId, $itemId)
     {
         $safeBidId      = mysqli_real_escape_string($this->conn, $bidId);
