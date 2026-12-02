@@ -9,7 +9,7 @@ class CollectorModel
         $this->conn = $conn;
     }
 
-    // جلب القطع (مع إمكانية الفلترة بالكاتيجوري أو التاج + جلب التاجز الخاصة بكل قطعة)
+    
     public function getFilteredItems($category = '', $tag = '')
     {
         $sql = "SELECT 
@@ -63,7 +63,7 @@ class CollectorModel
         return $items;
     }
 
-    // جلب بيانات قطعة واحدة للتحقق قبل المزايدة
+    
     public function getItemById($itemId)
     {
         $safeId = mysqli_real_escape_string($this->conn, $itemId);
@@ -93,7 +93,7 @@ class CollectorModel
         return mysqli_query($this->conn, $sql);
     }
 
-    // جلب سجل المزايدات لقطعة معينة
+    
     public function getBidsByItemId($itemId)
     {
         $safeItemId = mysqli_real_escape_string($this->conn, $itemId);
