@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../core/Database.php';
 
 class Curator extends User
 {
-    private $db;
+    private mysqli $db;
     private $curatorId;
 
     public function __construct($curatorId)
@@ -20,20 +20,25 @@ class Curator extends User
                        i.AuctionEndTime, i.Status, i.Image,
                        (SELECT COUNT(*) FROM Bid b WHERE b.ItemId = i.ItemId) AS BidCount
                 FROM Item i
-                WHERE i.Curator_Id = :curator AND i.Title LIKE :search
+                WHERE i.Curator_Id = ? AND i.Title LIKE ?
                 ORDER BY i.AuctionStartTime DESC";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':curator' => $this->curatorId, ':search' => '%' . $search . '%']);
+        $curatorId = $this->curatorId;
+        $searchPattern = '%' . $search . '%';
+        $stmt->bind_param('ss', $curatorId, $searchPattern);
+        $stmt->execute();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
     public function getItem($itemId)
     {
-        $stmt = $this->db->prepare("SELECT * FROM Item WHERE ItemId = :id AND Curator_Id = :curator");
-        $stmt->execute([':id' => $itemId, ':curator' => $this->curatorId]);
-        $item = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt = $this->db->prepare("SELECT * FROM Item WHERE ItemId = ? AND Curator_Id = ?");
+        $curatorId = $this->curatorId;
+        $stmt->bind_param('ss', $itemId, $curatorId);
+        $stmt->execute();
+        $item = $stmt->get_result()->fetch_assoc();
 
         if (!$item) {
             return null;
@@ -51,21 +56,31 @@ class Curator extends User
 
         $sql = "INSERT INTO Item (ItemId, Description, Title, InitialPrice, AuctionStartTime,
                                   AuctionEndTime, Status, Image, Curator_Id, Admin_Id, Category)
-                VALUES (:id, :description, :title, :price, :start, :end,
-                        'Pending', :image, :curator, NULL, :category)";
+                VALUES (?, ?, ?, ?, ?, ?,
+                        'Pending', ?, ?, NULL, ?)";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([
-            ':id' => $itemId,
-            ':description' => $data['Description'],
-            ':title' => $data['Title'],
-            ':price' => $data['InitialPrice'],
-            ':start' => $this->formatTime($data['AuctionStartTime']),
-            ':end' => $this->formatTime($data['AuctionEndTime']),
-            ':image' => $data['Image'],
-            ':curator' => $this->curatorId,
-            ':category' => $data['Category'],
-        ]);
+        $description = $data['Description'];
+        $title = $data['Title'];
+        $price = $data['InitialPrice'];
+        $start = $this->formatTime($data['AuctionStartTime']);
+        $end = $this->formatTime($data['AuctionEndTime']);
+        $image = $data['Image'];
+        $curatorId = $this->curatorId;
+        $category = $data['Category'];
+        $stmt->bind_param(
+            'sssssssss',
+            $itemId,
+            $description,
+            $title,
+            $price,
+            $start,
+            $end,
+            $image,
+            $curatorId,
+            $category
+        );
+        $stmt->execute();
 
         $this->saveTags($itemId, $data['Tags']);
 
@@ -78,30 +93,44 @@ class Curator extends User
             return false;
         }
 
-        $sql = "UPDATE Item
-                SET Title = :title, Description = :description, InitialPrice = :price,
-                    AuctionStartTime = :start, AuctionEndTime = :end, Category = :category,
-                    Status = 'Pending', Admin_Id = NULL";
-
-        $params = [
-            ':title' => $data['Title'],
-            ':description' => $data['Description'],
-            ':price' => $data['InitialPrice'],
-            ':start' => $this->formatTime($data['AuctionStartTime']),
-            ':end' => $this->formatTime($data['AuctionEndTime']),
-            ':category' => $data['Category'],
-            ':id' => $itemId,
-        ];
+        $title = $data['Title'];
+        $description = $data['Description'];
+        $price = $data['InitialPrice'];
+        $start = $this->formatTime($data['AuctionStartTime']);
+        $end = $this->formatTime($data['AuctionEndTime']);
+        $category = $data['Category'];
 
         if (!empty($data['Image'])) {
-            $sql .= ", Image = :image";
-            $params[':image'] = $data['Image'];
+            $image = $data['Image'];
+            $stmt = $this->db->prepare(
+                "UPDATE Item
+                 SET Title = ?, Description = ?, InitialPrice = ?, AuctionStartTime = ?,
+                     AuctionEndTime = ?, Category = ?, Status = 'Pending', Admin_Id = NULL,
+                     Image = ?
+                 WHERE ItemId = ?"
+            );
+            $stmt->bind_param(
+                'ssssssss',
+                $title,
+                $description,
+                $price,
+                $start,
+                $end,
+                $category,
+                $image,
+                $itemId
+            );
+        } else {
+            $stmt = $this->db->prepare(
+                "UPDATE Item
+                 SET Title = ?, Description = ?, InitialPrice = ?, AuctionStartTime = ?,
+                     AuctionEndTime = ?, Category = ?, Status = 'Pending', Admin_Id = NULL
+                 WHERE ItemId = ?"
+            );
+            $stmt->bind_param('sssssss', $title, $description, $price, $start, $end, $category, $itemId);
         }
 
-        $sql .= " WHERE ItemId = :id";
-
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
+        $stmt->execute();
 
         $this->saveTags($itemId, $data['Tags']);
 
@@ -114,8 +143,13 @@ class Curator extends User
             return false;
         }
 
-        $this->db->prepare("DELETE FROM Item_Tags WHERE ItemId = :id")->execute([':id' => $itemId]);
-        $this->db->prepare("DELETE FROM Item WHERE ItemId = :id")->execute([':id' => $itemId]);
+        $itemTags = $this->db->prepare("DELETE FROM Item_Tags WHERE ItemId = ?");
+        $itemTags->bind_param('s', $itemId);
+        $itemTags->execute();
+
+        $item = $this->db->prepare("DELETE FROM Item WHERE ItemId = ?");
+        $item->bind_param('s', $itemId);
+        $item->execute();
 
         return true;
     }
@@ -126,8 +160,10 @@ class Curator extends User
             return false;
         }
 
-        $stmt = $this->db->prepare("UPDATE Item SET AuctionEndTime = :end WHERE ItemId = :id");
-        $stmt->execute([':end' => $this->formatTime($newEnd), ':id' => $itemId]);
+        $end = $this->formatTime($newEnd);
+        $stmt = $this->db->prepare("UPDATE Item SET AuctionEndTime = ? WHERE ItemId = ?");
+        $stmt->bind_param('ss', $end, $itemId);
+        $stmt->execute();
 
         return true;
     }
@@ -148,29 +184,33 @@ class Curator extends User
         $sql = "SELECT b.Amount, b.TimeTamp, u.Name, u.Email, u.Phone, u.City
                 FROM Bid b
                 JOIN Users u ON u.UserId = b.CollectorId
-                WHERE b.ItemId = :id
+                WHERE b.ItemId = ?
                 ORDER BY b.Amount DESC, b.TimeTamp ASC";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $itemId]);
+        $stmt->bind_param('s', $itemId);
+        $stmt->execute();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
     private function ownsItem($itemId)
     {
-        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Item WHERE ItemId = :id AND Curator_Id = :curator");
-        $stmt->execute([':id' => $itemId, ':curator' => $this->curatorId]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Item WHERE ItemId = ? AND Curator_Id = ?");
+        $curatorId = $this->curatorId;
+        $stmt->bind_param('ss', $itemId, $curatorId);
+        $stmt->execute();
 
-        return $stmt->fetchColumn() > 0;
+        return $stmt->get_result()->fetch_row()[0] > 0;
     }
 
     private function countBids($itemId)
     {
-        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Bid WHERE ItemId = :id");
-        $stmt->execute([':id' => $itemId]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM Bid WHERE ItemId = ?");
+        $stmt->bind_param('s', $itemId);
+        $stmt->execute();
 
-        return (int) $stmt->fetchColumn();
+        return (int) $stmt->get_result()->fetch_row()[0];
     }
 
     private function getTags($itemId)
@@ -178,33 +218,41 @@ class Curator extends User
         $sql = "SELECT t.KeyWord
                 FROM Tag t
                 JOIN Item_Tags it ON it.TagId = t.TagId
-                WHERE it.ItemId = :id";
+                WHERE it.ItemId = ?";
 
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':id' => $itemId]);
+        $stmt->bind_param('s', $itemId);
+        $stmt->execute();
 
-        return implode(', ', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        $tags = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        return implode(', ', array_column($tags, 'KeyWord'));
     }
 
     private function saveTags($itemId, $tagsText)
     {
-        $this->db->prepare("DELETE FROM Item_Tags WHERE ItemId = :id")->execute([':id' => $itemId]);
+        $deleteTags = $this->db->prepare("DELETE FROM Item_Tags WHERE ItemId = ?");
+        $deleteTags->bind_param('s', $itemId);
+        $deleteTags->execute();
 
         $words = array_unique(array_filter(array_map('trim', explode(',', strtolower($tagsText)))));
 
         foreach ($words as $word) {
-            $find = $this->db->prepare("SELECT TagId FROM Tag WHERE KeyWord = :word");
-            $find->execute([':word' => $word]);
-            $tagId = $find->fetchColumn();
+            $find = $this->db->prepare("SELECT TagId FROM Tag WHERE KeyWord = ?");
+            $find->bind_param('s', $word);
+            $find->execute();
+            $tag = $find->get_result()->fetch_assoc();
+            $tagId = $tag['TagId'] ?? null;
 
             if (!$tagId) {
                 $tagId = uniqid('T');
-                $insertTag = $this->db->prepare("INSERT INTO Tag (TagId, KeyWord) VALUES (:id, :word)");
-                $insertTag->execute([':id' => $tagId, ':word' => $word]);
+                $insertTag = $this->db->prepare("INSERT INTO Tag (TagId, KeyWord) VALUES (?, ?)");
+                $insertTag->bind_param('ss', $tagId, $word);
+                $insertTag->execute();
             }
 
-            $link = $this->db->prepare("INSERT INTO Item_Tags (TagId, ItemId) VALUES (:tag, :item)");
-            $link->execute([':tag' => $tagId, ':item' => $itemId]);
+            $link = $this->db->prepare("INSERT INTO Item_Tags (TagId, ItemId) VALUES (?, ?)");
+            $link->bind_param('ss', $tagId, $itemId);
+            $link->execute();
         }
     }
 

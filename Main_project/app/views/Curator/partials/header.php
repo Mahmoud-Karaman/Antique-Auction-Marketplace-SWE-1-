@@ -79,10 +79,12 @@ $links = [
             </ul>
 
             <div class="flex flex-row items-center gap-2 md:gap-3">
-                <a href="<?= BASE_URL ?>index.php?url=auth/logout"
-                   class="px-3 py-1.5 text-sm md:px-4 md:py-2 md:text-base rounded-md bg-red-700 text-white hover:bg-red-800 transition-colors">
-                    Logout
-                </a>
+                <?php if (!$previewMode): ?>
+                    <a href="<?= BASE_URL ?>index.php?url=auth/logout"
+                       class="px-3 py-1.5 text-sm md:px-4 md:py-2 md:text-base rounded-md bg-red-700 text-white hover:bg-red-800 transition-colors">
+                        Logout
+                    </a>
+                <?php endif; ?>
 
             </div>
         </nav>
@@ -91,6 +93,12 @@ $links = [
     <div id="overlay" class="hidden fixed inset-0 bg-black/50 z-30 md:hidden"></div>
 
     <main class="px-5 py-6">
+
+        <?php if ($previewMode): ?>
+            <div class="mb-4 px-4 py-3 rounded-md bg-sand text-ink">
+                Read-only curator preview. No account data or editing actions are available.
+            </div>
+        <?php endif; ?>
 
         <?php if (!empty($_SESSION['flash'])): ?>
             <div class="mb-4 px-4 py-3 rounded-md <?= $_SESSION['flash']['type'] == 'error' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800' ?>">

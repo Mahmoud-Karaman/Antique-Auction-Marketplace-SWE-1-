@@ -11,14 +11,14 @@ $bids = $historyData['bids'];
 <head>
     <meta charset="UTF-8">
     <title>Bid History | Antique Auction</title>
-    <link rel="stylesheet" href="collector-style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>../app/views/Collector/collector-style.css">
 </head>
 <body>
 
 <header class="topbar">
     <div class="brand-title">Antique Auction Marketplace</div>
     <nav class="nav-links">
-        <a href="collector-dashboard.php">Back to Collector Wall</a>
+        <a href="<?= BASE_URL ?>index.php?url=collector/dashboard">Back to Collector Wall</a>
     </nav>
 </header>
 

@@ -53,7 +53,7 @@ function resolveItemImageUrl(?string $imagePath): ?string
 <head>
     <meta charset="UTF-8">
     <title>Collector Marketplace | Antique Auction</title>
-    <link rel="stylesheet" href="collector-style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>../app/views/Collector/collector-style.css">
 </head>
 <body>
 
@@ -159,7 +159,7 @@ function resolveItemImageUrl(?string $imagePath): ?string
                     </form>
 
                     <div class="card-actions">
-                        <a href="bid-history.php?item_id=<?= urlencode($item['ItemId']) ?>" class="btn btn-secondary">
+                        <a href="<?= BASE_URL ?>index.php?url=collector/bid-history&amp;item_id=<?= urlencode($item['ItemId']) ?>" class="btn btn-secondary">
                             View Bid History
                         </a>
                     </div>

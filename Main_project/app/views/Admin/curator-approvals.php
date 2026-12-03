@@ -82,6 +82,8 @@
     <!-- ===================== MAIN ===================== -->
     <main class="px-5 py-6">
 
+        <div id="actionMessage" role="status" aria-live="polite" class="hidden mb-4 rounded-md px-4 py-3"></div>
+
         <!-- Tabs + search -->
         <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
 
@@ -150,8 +152,12 @@
                                 </td>
                                 <td class="px-3 py-3 md:px-5 md:py-4">
                                     <div class="actions flex flex-col gap-1 w-24">
-                                        <button type="button" data-action="approved" class="action-btn py-1 rounded-md bg-green-700 text-white hover:bg-green-800 transition-colors">Approve</button>
-                                        <button type="button" data-action="rejected" class="action-btn py-1 rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">Reject</button>
+                                        <button type="button" onclick="approveCurator(this)"
+                                                data-endpoint="<?= BASE_URL ?>index.php?url=admin/approveCurator"
+                                                class="action-btn py-1 rounded-md bg-green-700 text-white hover:bg-green-800 transition-colors">Approve</button>
+                                        <button type="button" onclick="rejectCurator(this)"
+                                                data-endpoint="<?= BASE_URL ?>index.php?url=admin/rejectCurator"
+                                                class="action-btn py-1 rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">Reject</button>
                                     </div>
                                 </td>
                             </tr>

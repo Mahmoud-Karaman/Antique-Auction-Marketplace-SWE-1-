@@ -7,6 +7,7 @@ require_once __DIR__ . '/../helpers/Validator.php';
 class CuratorController extends Controller
 {
     private $curator;
+    private bool $previewMode = false;
     private $categories = ['POTTERY', 'MANUSCRIPT', 'JEWELRY', 'FURNITURE', 'COINS'];
 
     public function __construct()
@@ -14,7 +15,8 @@ class CuratorController extends Controller
         date_default_timezone_set('Africa/Cairo');
 
         if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') != 'Curator') {
-            $this->redirect('auth/login');
+            $this->previewMode = true;
+            return;
         }
 
         $this->curator = new Curator($_SESSION['user_id']);
@@ -27,7 +29,7 @@ class CuratorController extends Controller
 
     public function dashboard()
     {
-        $items = $this->curator->listMyItems();
+        $items = $this->previewMode ? [] : $this->curator->listMyItems();
         $pending = 0;
         $live = 0;
         $ended = 0;
@@ -52,6 +54,7 @@ class CuratorController extends Controller
             'live' => $live,
             'ended' => $ended,
             'latest' => array_slice($items, 0, 5),
+            'previewMode' => $this->previewMode,
         ]);
     }
 
@@ -60,13 +63,19 @@ class CuratorController extends Controller
         $search = trim($_GET['q'] ?? '');
 
         $this->view('Curator/my-items', [
-            'items' => $this->curator->listMyItems($search),
+            'items' => $this->previewMode ? [] : $this->curator->listMyItems($search),
             'search' => $search,
+            'previewMode' => $this->previewMode,
         ]);
     }
 
     public function create()
     {
+        if ($this->previewMode && $_SERVER['REQUEST_METHOD'] == 'POST') {
+            http_response_code(403);
+            exit('This curator preview is read-only.');
+        }
+
         $item = [
             'Title' => '',
             'Description' => '',
@@ -102,11 +111,16 @@ class CuratorController extends Controller
             'categories' => $this->categories,
             'isEdit' => false,
             'formAction' => 'curator/create',
+            'previewMode' => $this->previewMode,
         ]);
     }
 
     public function edit($id = '')
     {
+        if ($this->previewMode) {
+            $this->redirect('curator/myItems');
+        }
+
         $item = $this->curator->getItem($id);
 
         if (!$item) {
@@ -151,11 +165,16 @@ class CuratorController extends Controller
             'categories' => $this->categories,
             'isEdit' => true,
             'formAction' => 'curator/edit/' . $id,
+            'previewMode' => $this->previewMode,
         ]);
     }
 
     public function delete($id = '')
     {
+        if ($this->previewMode) {
+            $this->redirect('curator/myItems');
+        }
+
         if ($_SERVER['REQUEST_METHOD'] != 'POST') {
             $this->redirect('curator/myItems');
         }
@@ -184,6 +203,10 @@ class CuratorController extends Controller
 
     public function extend($id = '')
     {
+        if ($this->previewMode) {
+            $this->redirect('curator/myItems');
+        }
+
         $item = $this->curator->getItem($id);
 
         if (!$item) {
@@ -216,11 +239,16 @@ class CuratorController extends Controller
         $this->view('Curator/extend', [
             'item' => $item,
             'error' => $error,
+            'previewMode' => $this->previewMode,
         ]);
     }
 
     public function winner($id = '')
     {
+        if ($this->previewMode) {
+            $this->redirect('curator/myItems');
+        }
+
         $item = $this->curator->getItem($id);
 
         if (!$item) {
@@ -242,6 +270,7 @@ class CuratorController extends Controller
             'ended' => $ended,
             'winner' => $winner,
             'bids' => $bids,
+            'previewMode' => $this->previewMode,
         ]);
     }
 

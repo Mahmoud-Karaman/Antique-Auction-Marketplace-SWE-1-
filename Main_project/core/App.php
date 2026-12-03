@@ -37,6 +37,18 @@ class App
         $controllerClass = $this->controllerName;
         $controllerInstance = new $controllerClass();
 
+        if ($this->controllerName === 'CollectorController' && isset($url[1])) {
+            $collectorViews = [
+                'dashboard' => 'collector-dashboard.php',
+                'bid-history' => 'bid-history.php',
+            ];
+
+            if (isset($collectorViews[$url[1]]) && !method_exists($controllerInstance, $url[1])) {
+                require __DIR__ . '/../app/views/Collector/' . $collectorViews[$url[1]];
+                return;
+            }
+        }
+
         // 2) تحديد الـ Method (الـ Action)
         if (isset($url[1])) {
             if (method_exists($controllerInstance, $url[1])) {

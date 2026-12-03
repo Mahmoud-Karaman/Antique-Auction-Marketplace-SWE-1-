@@ -1,31 +1,38 @@
 <?php
-if (file_exists(__DIR__ . "/../../core/Database.php")) {
-    require_once __DIR__ . "/../../core/Database.php";
-} elseif (file_exists(__DIR__ . "/../../config/db.php")) {
-    require_once __DIR__ . "/../../config/db.php";
+if (file_exists(__DIR__ . "/../../core/Controller.php")) {
+    require_once __DIR__ . "/../../core/Controller.php";
 }
 
-require_once __DIR__ . "/../models/CollectorModel.php";
+if (file_exists(__DIR__ . "/../../core/Database.php")) {
+    require_once __DIR__ . "/../../core/Database.php";
+}
 
-class CollectorController
+if (file_exists(__DIR__ . "/../../models/CollectorModel.php")) {
+    require_once __DIR__ . "/../../models/CollectorModel.php";
+} elseif (file_exists(__DIR__ . "/../models/CollectorModel.php")) {
+    require_once __DIR__ . "/../models/CollectorModel.php";
+}
+
+class CollectorController extends Controller
 {
-    /** @var CollectorModel */
     private $model;
 
-    public function __construct($conn)
+    public function __construct($conn = null)
     {
+        if ($conn === null && class_exists('Database')) {
+            $conn = Database::getInstance()->getConnection();
+        }
         $this->model = new CollectorModel($conn);
     }
 
-         public function filterItems(string $category = '', string $tag = ''): array
+    public function filterItems(string $category = '', string $tag = ''): array
     {
         $category = trim($category);
         $tag = trim($tag);
         return $this->model->getFilteredItems($category, $tag);
     }
 
-
-    public function placeBid(string $itemId, $bidAmount, string $collectorId = 'COL-001'): array
+    public function placeBid(string $itemId, $bidAmount, string $collectorId = 'USR-COL-1'): array
     {
         $item = $this->model->getItemById($itemId);
 
@@ -65,7 +72,7 @@ class CollectorController
         return ["success" => false, "message" => "An error occurred while placing your bid."];
     }
 
-        public function viewBidHistory(string $itemId): array
+    public function viewBidHistory(string $itemId): array
     {
         $item = $this->model->getItemById($itemId);
         $bids = $this->model->getBidsByItemId($itemId);
@@ -77,18 +84,18 @@ class CollectorController
     }
 }
 
-if (!isset($conn) && class_exists('Database')) {
+$conn = null;
+if (class_exists('Database')) {
     $conn = Database::getInstance()->getConnection();
 }
 
-/** @var mysqli $conn */
 $controller = new CollectorController($conn);
 $feedback = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'place_bid') {
     $itemId = $_POST['item_id'] ?? '';
     $amount = $_POST['bid_amount'] ?? 0;
-    $collectorId = $_POST['collector_id'] ?? 'COL-001';
+    $collectorId = $_POST['collector_id'] ?? 'USR-COL-1';
     $feedback = $controller->placeBid($itemId, $amount, $collectorId);
 }
 
