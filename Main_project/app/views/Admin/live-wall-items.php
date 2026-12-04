@@ -131,7 +131,8 @@
                                     <?= $startDate ?> – <?= $endDate ?>
                                 </td>
                                 <td class="px-3 py-3 md:px-5 md:py-4">
-                                    <button type="button"
+                                    <button type="button" onclick="removeItem(this)"
+                                            data-endpoint="<?= BASE_URL ?>index.php?url=admin/removeItem"
                                             class="remove-btn px-3 py-2 text-sm md:text-base whitespace-nowrap rounded-md border border-red-700 text-red-700 hover:bg-red-50 transition-colors">
                                         Remove from Wall
                                     </button>
@@ -150,6 +151,7 @@
     </main>
 
     <script src="<?= BASE_URL ?>../app/views/Admin/js/navbar.js"></script>
-    <script src="<?= BASE_URL ?>../app/views/Admin/js/live-wall-items.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="<?= BASE_URL ?>../app/views/Admin/js/live-wall-items.js?v=2"></script>
 </body>
 </html>

@@ -68,6 +68,17 @@ class App
     {
         if (isset($_GET['url']) && $_GET['url'] !== '') {
             $cleanUrl = filter_var(rtrim($_GET['url'], '/'), FILTER_SANITIZE_URL);
+
+            if ($cleanUrl === 'collector-dashboard.php') {
+                return isset($_GET['item_id'])
+                    ? ['collector', 'bid-history']
+                    : ['collector', 'dashboard'];
+            }
+
+            if ($cleanUrl === 'bid-history.php') {
+                return ['collector', 'bid-history'];
+            }
+
             return explode('/', $cleanUrl);
         }
 

@@ -60,6 +60,72 @@ class Admin extends User
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
+    public function approveCurator(string $curatorId): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE Users
+             SET AccountStatus = ?
+             WHERE UserId = ? AND TypeUser = ? AND AccountStatus = ?"
+        );
+        $active = 'Active';
+        $type = 'Curator';
+        $pending = 'Pending';
+        $stmt->bind_param('ssss', $active, $curatorId, $type, $pending);
+        $stmt->execute();
+
+        return $stmt->affected_rows === 1;
+    }
+
+    public function rejectCurator(string $curatorId): bool
+    {
+        $this->db->begin_transaction();
+
+        try {
+            $findCurator = $this->db->prepare(
+                "SELECT UserId
+                 FROM Users
+                 WHERE UserId = ? AND TypeUser = 'Curator' AND AccountStatus = 'Pending'
+                 FOR UPDATE"
+            );
+            $findCurator->bind_param('s', $curatorId);
+            $findCurator->execute();
+
+            if (!$findCurator->get_result()->fetch_assoc()) {
+                $this->db->rollback();
+                return false;
+            }
+
+            $deleteTags = $this->db->prepare(
+                "DELETE FROM Item_Tags
+                 WHERE ItemId IN (SELECT ItemId FROM Item WHERE Curator_Id = ?)"
+            );
+            $deleteTags->bind_param('s', $curatorId);
+            $deleteTags->execute();
+
+            $deleteItems = $this->db->prepare("DELETE FROM Item WHERE Curator_Id = ?");
+            $deleteItems->bind_param('s', $curatorId);
+            $deleteItems->execute();
+
+            $deleteCurator = $this->db->prepare(
+                "DELETE FROM Users
+                 WHERE UserId = ? AND TypeUser = 'Curator' AND AccountStatus = 'Pending'"
+            );
+            $deleteCurator->bind_param('s', $curatorId);
+            $deleteCurator->execute();
+
+            if ($deleteCurator->affected_rows !== 1) {
+                $this->db->rollback();
+                return false;
+            }
+
+            $this->db->commit();
+            return true;
+        } catch (Throwable $error) {
+            $this->db->rollback();
+            throw $error;
+        }
+    }
+
     public function listPendingItems(): array
     {
         $sql = "SELECT i.ItemId, i.Title, i.Category, i.InitialPrice,
@@ -80,6 +146,25 @@ class Admin extends User
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
+    public function approveItem(string $itemId): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE Item SET Status = ?
+             WHERE ItemId = ? AND Status = ?"
+        );
+        $active = 'Active';
+        $pending = 'Pending';
+        $stmt->bind_param('sss', $active, $itemId, $pending);
+        $stmt->execute();
+
+        return $stmt->affected_rows === 1;
+    }
+
+    public function rejectItem(string $itemId): bool
+    {
+        return $this->deleteItemWithStatus($itemId, 'Pending');
+    }
+
     public function listApprovedItems(): array
     {
         $sql = "SELECT i.ItemId, i.Title, i.InitialPrice,
@@ -98,6 +183,48 @@ class Admin extends User
 
         $result = $stmt->get_result();
         return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function removeItem(string $itemId): bool
+    {
+        return $this->deleteItemWithStatus($itemId, 'Active');
+    }
+
+    private function deleteItemWithStatus(string $itemId, string $status): bool
+    {
+        $this->db->begin_transaction();
+
+        try {
+            $findItem = $this->db->prepare(
+                "SELECT ItemId FROM Item WHERE ItemId = ? AND Status = ? FOR UPDATE"
+            );
+            $findItem->bind_param('ss', $itemId, $status);
+            $findItem->execute();
+
+            if (!$findItem->get_result()->fetch_assoc()) {
+                $this->db->rollback();
+                return false;
+            }
+
+            $deleteTags = $this->db->prepare("DELETE FROM Item_Tags WHERE ItemId = ?");
+            $deleteTags->bind_param('s', $itemId);
+            $deleteTags->execute();
+
+            $deleteItem = $this->db->prepare("DELETE FROM Item WHERE ItemId = ? AND Status = ?");
+            $deleteItem->bind_param('ss', $itemId, $status);
+            $deleteItem->execute();
+
+            if ($deleteItem->affected_rows !== 1) {
+                $this->db->rollback();
+                return false;
+            }
+
+            $this->db->commit();
+            return true;
+        } catch (Throwable $error) {
+            $this->db->rollback();
+            throw $error;
+        }
     }
 
     public function getDashboardStats(): array

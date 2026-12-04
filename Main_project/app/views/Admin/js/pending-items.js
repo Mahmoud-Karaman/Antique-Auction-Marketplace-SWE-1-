@@ -9,16 +9,44 @@ function showEmptyIfNeeded() {
     }
 }
 
-document.querySelectorAll('.action-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-        const card = btn.closest('.item-card');
-        const approved = btn.dataset.action === 'approve';
+function approveItem(button) {
+    submitItemAction(button);
+}
 
-        // TODO: send { id: card.dataset.id, approved } to your PHP Controller here (fetch/AJAX)
-        // approved = true  -> publish the item on the Wall
-        // approved = false -> reject the item
+function rejectItem(button) {
+    if (!confirm('Reject and delete this pending item?')) return;
+    submitItemAction(button);
+}
 
-        card.remove();
-        showEmptyIfNeeded();
+function submitItemAction(button) {
+    const card = button.closest('.item-card');
+    if (!card) return;
+
+    button.disabled = true;
+
+    $.ajax({
+        url: button.dataset.endpoint,
+        type: 'POST',
+        dataType: 'json',
+        data: { id: card.dataset.id },
+        success: function (response) {
+            if (!response.success) {
+                alert(response.message || 'The item action failed.');
+                return;
+            }
+
+            card.remove();
+            showEmptyIfNeeded();
+            alert(response.message || 'Action completed successfully.');
+        },
+        error: function (xhr) {
+            const response = xhr.responseJSON;
+            alert(response && response.message
+                ? response.message
+                : 'The item action failed. Please try again.');
+        },
+        complete: function () {
+            button.disabled = false;
+        }
     });
-});
+}

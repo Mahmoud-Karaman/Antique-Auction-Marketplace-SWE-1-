@@ -90,13 +90,16 @@ if (class_exists('Database')) {
 }
 
 $controller = new CollectorController($conn);
-$feedback = null;
+$feedback = $_SESSION['collector_feedback'] ?? null;
+unset($_SESSION['collector_feedback']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'place_bid') {
     $itemId = $_POST['item_id'] ?? '';
     $amount = $_POST['bid_amount'] ?? 0;
     $collectorId = $_POST['collector_id'] ?? 'USR-COL-1';
-    $feedback = $controller->placeBid($itemId, $amount, $collectorId);
+    $_SESSION['collector_feedback'] = $controller->placeBid($itemId, $amount, $collectorId);
+    header('Location: ' . BASE_URL . 'index.php?url=collector/dashboard', true, 303);
+    exit;
 }
 
 $selectedCategory = $_GET['category'] ?? '';

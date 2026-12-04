@@ -60,10 +60,10 @@ function resolveItemImageUrl(?string $imagePath): ?string
 <header class="topbar">
     <div class="brand-title">Antique Auction Marketplace</div>
     <nav class="nav-links">
-        <a href="collector-dashboard.php" class="active">Collector Wall</a>
-        <a href="collector-dashboard.php?category=COINS">Coins</a>
-        <a href="collector-dashboard.php?category=JEWELRY">Jewelry</a>
-        <a href="collector-dashboard.php?category=POTTERY">Pottery</a>
+        <a href="<?= BASE_URL ?>index.php?url=collector/dashboard" class="active">Collector Wall</a>
+        <a href="<?= BASE_URL ?>index.php?url=collector/dashboard&amp;category=COINS">Coins</a>
+        <a href="<?= BASE_URL ?>index.php?url=collector/dashboard&amp;category=JEWELRY">Jewelry</a>
+        <a href="<?= BASE_URL ?>index.php?url=collector/dashboard&amp;category=POTTERY">Pottery</a>
     </nav>
 </header>
 
@@ -74,7 +74,8 @@ function resolveItemImageUrl(?string $imagePath): ?string
         </div>
     <?php endif; ?>
 
-    <form class="filter-box" method="GET" action="collector-dashboard.php">
+    <form class="filter-box" method="GET" action="<?= BASE_URL ?>index.php">
+        <input type="hidden" name="url" value="collector/dashboard">
         <div class="filter-group">
             <label for="category">Filter by Category</label>
             <select name="category" id="category">
@@ -95,7 +96,7 @@ function resolveItemImageUrl(?string $imagePath): ?string
         </div>
 
         <button type="submit" class="btn btn-primary">Filter Items</button>
-        <a href="collector-dashboard.php" class="btn btn-secondary">Reset</a>
+        <a href="<?= BASE_URL ?>index.php?url=collector/dashboard" class="btn btn-secondary">Reset</a>
     </form>
 
     <div class="items-grid">
@@ -132,7 +133,7 @@ function resolveItemImageUrl(?string $imagePath): ?string
                         <?php if (!empty($item['Tags'])): ?>
                             <div class="item-tags">
                                 <?php foreach (explode(',', $item['Tags']) as $tagName): ?>
-                                    <a href="collector-dashboard.php?tag=<?= urlencode(trim($tagName)) ?>" class="tag-pill">
+                                    <a href="<?= BASE_URL ?>index.php?url=collector/dashboard&amp;tag=<?= urlencode(trim($tagName)) ?>" class="tag-pill">
                                         #<?= htmlspecialchars(trim($tagName)) ?>
                                     </a>
                                 <?php endforeach; ?>
@@ -148,7 +149,7 @@ function resolveItemImageUrl(?string $imagePath): ?string
                         <div><strong>Ends At:</strong> <?= htmlspecialchars($item['AuctionEndTime']) ?></div>
                     </div>
 
-                    <form class="bid-form" method="POST" action="collector-dashboard.php">
+                    <form class="bid-form" method="POST" action="<?= BASE_URL ?>index.php?url=collector/dashboard">
                         <input type="hidden" name="action" value="place_bid">
                         <input type="hidden" name="item_id" value="<?= htmlspecialchars($item['ItemId']) ?>">
                         <input type="number" name="bid_amount"

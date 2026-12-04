@@ -113,11 +113,13 @@
                     </div>
 
                     <div class="flex flex-row gap-3 mt-auto pt-2">
-                        <button type="button" data-action="approve"
+                        <button type="button" onclick="approveItem(this)"
+                                data-endpoint="<?= BASE_URL ?>index.php?url=admin/approveItem"
                                 class="action-btn flex-1 py-2 rounded-md bg-green-700 text-white font-medium hover:bg-green-800 transition-colors">
                             Approve &amp; Publish
                         </button>
-                        <button type="button" data-action="reject"
+                        <button type="button" onclick="rejectItem(this)"
+                                data-endpoint="<?= BASE_URL ?>index.php?url=admin/rejectItem"
                                 class="action-btn flex-1 py-2 rounded-md border border-red-700 text-red-700 font-medium hover:bg-red-50 transition-colors">
                             Reject
                         </button>
@@ -131,6 +133,7 @@
     </main>
 
     <script src="<?= BASE_URL ?>../app/views/Admin/js/navbar.js"></script>
-    <script src="<?= BASE_URL ?>../app/views/Admin/js/pending-items.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="<?= BASE_URL ?>../app/views/Admin/js/pending-items.js?v=3"></script>
 </body>
 </html>
