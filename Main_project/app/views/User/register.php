@@ -6,7 +6,7 @@ $pageTitle = $pageTitle ?? 'Register | Antique Auction Marketplace';
 $activePage = $activePage ?? 'register';
 $errors = $errors ?? [];
 $old = $old ?? [];
-$entryPoint = '/Antique-Auction-Marketplace-SWE-1--main/Main_project/public/index.php';
+$entryPoint = BASE_URL . 'index.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
