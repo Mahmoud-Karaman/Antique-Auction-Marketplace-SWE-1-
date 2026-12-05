@@ -267,3 +267,71 @@ td {
     border-bottom: 1px solid #EFE9E0;
     font-size: 14px;
 }
+
+/* ===== Navbar additions (brand link + auth buttons) ===== */
+a.brand-title {
+    color: #F5EFE6;
+    text-decoration: none;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-user {
+    color: #F5EFE6;
+    font-size: 13px;
+}
+
+.nav-btn {
+    display: inline-block;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+
+.nav-btn-outline {
+    color: #F0C674;
+    border-color: #F0C674;
+}
+
+.nav-btn-outline:hover {
+    background: rgba(240, 198, 116, 0.12);
+}
+
+.nav-btn-gold {
+    background: #F0C674;
+    color: #241711;
+}
+
+.nav-btn-gold:hover {
+    background: #e3b75c;
+}
+
+.nav-btn-danger {
+    background: #b3372f;
+    color: #fff;
+}
+
+.nav-btn-danger:hover {
+    background: #962b24;
+}
+
+.login-to-bid {
+    font-size: 13px;
+    color: #6b5a48;
+    background: #FBF7EF;
+    border: 1px dashed #D9CBB2;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
