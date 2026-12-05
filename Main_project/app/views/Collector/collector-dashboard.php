@@ -1,11 +1,14 @@
 <?php
-require_once __DIR__ . "/../../controllers/Collectorcontroller.php";
 $categories = ['POTTERY', 'MANUSCRIPT', 'JEWELRY', 'FURNITURE', 'COINS'];
 
 $feedback         = $feedback ?? null;
 $selectedCategory = $selectedCategory ?? ($_GET['category'] ?? '');
 $selectedTag      = $selectedTag ?? ($_GET['tag'] ?? '');
 $items            = $items ?? [];
+$currentUser      = $currentUser ?? ($_SESSION['user'] ?? null);
+$isCollector      = $currentUser && (($currentUser['role'] ?? '') === 'Collector');
+$entry            = BASE_URL . 'index.php';
+$activeCategory   = $selectedCategory;
 
 function resolveItemImageUrl(?string $imagePath): ?string
 {
@@ -21,10 +24,11 @@ function resolveItemImageUrl(?string $imagePath): ?string
     $cleanPath = ltrim(str_replace('\\', '/', $imagePath), '/');
     $fileName  = basename($cleanPath);
 
-    // من views/Collector إلى Main_project/public/... نحتاج ../../../
+    // الصور بترفعها الـ Curator في public/uploads/items
     $dirs = [
-        ['disk' => __DIR__ . '/../../../public/images',        'url' => '../../../public/images'],
-        ['disk' => __DIR__ . '/../../../public/assets/images', 'url' => '../../../public/assets/images'],
+        ['disk' => __DIR__ . '/../../../public/uploads/items',  'url' => BASE_URL . 'uploads/items'],
+        ['disk' => __DIR__ . '/../../../public/images',         'url' => BASE_URL . 'images'],
+        ['disk' => __DIR__ . '/../../../public/assets/images',  'url' => BASE_URL . 'assets/images'],
     ];
 
     foreach ($dirs as $dir) {
@@ -52,20 +56,13 @@ function resolveItemImageUrl(?string $imagePath): ?string
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Collector Marketplace | Antique Auction</title>
-    <link rel="stylesheet" href="collector-style.css">
+    <title>Home | Antique Auction Marketplace</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style><?php include __DIR__ . '/collector-style.css'; ?></style>
 </head>
 <body>
 
-<header class="topbar">
-    <div class="brand-title">Antique Auction Marketplace</div>
-    <nav class="nav-links">
-        <a href="collector-dashboard.php" class="active">Collector Wall</a>
-        <a href="collector-dashboard.php?category=COINS">Coins</a>
-        <a href="collector-dashboard.php?category=JEWELRY">Jewelry</a>
-        <a href="collector-dashboard.php?category=POTTERY">Pottery</a>
-    </nav>
-</header>
+<?php include __DIR__ . '/partials-navbar.php'; ?>
 
 <main class="container">
     <?php if ($feedback): ?>
@@ -74,7 +71,8 @@ function resolveItemImageUrl(?string $imagePath): ?string
         </div>
     <?php endif; ?>
 
-    <form class="filter-box" method="GET" action="collector-dashboard.php">
+    <form class="filter-box" method="GET" action="<?= $entry ?>">
+        <input type="hidden" name="url" value="home/index">
         <div class="filter-group">
             <label for="category">Filter by Category</label>
             <select name="category" id="category">
@@ -95,7 +93,7 @@ function resolveItemImageUrl(?string $imagePath): ?string
         </div>
 
         <button type="submit" class="btn btn-primary">Filter Items</button>
-        <a href="collector-dashboard.php" class="btn btn-secondary">Reset</a>
+        <a href="<?= $entry ?>?url=home/index" class="btn btn-secondary">Reset</a>
     </form>
 
     <div class="items-grid">
@@ -132,7 +130,7 @@ function resolveItemImageUrl(?string $imagePath): ?string
                         <?php if (!empty($item['Tags'])): ?>
                             <div class="item-tags">
                                 <?php foreach (explode(',', $item['Tags']) as $tagName): ?>
-                                    <a href="collector-dashboard.php?tag=<?= urlencode(trim($tagName)) ?>" class="tag-pill">
+                                    <a href="<?= $entry ?>?url=home/index&tag=<?= urlencode(trim($tagName)) ?>" class="tag-pill">
                                         #<?= htmlspecialchars(trim($tagName)) ?>
                                     </a>
                                 <?php endforeach; ?>
@@ -148,18 +146,28 @@ function resolveItemImageUrl(?string $imagePath): ?string
                         <div><strong>Ends At:</strong> <?= htmlspecialchars($item['AuctionEndTime']) ?></div>
                     </div>
 
-                    <form class="bid-form" method="POST" action="collector-dashboard.php">
-                        <input type="hidden" name="action" value="place_bid">
-                        <input type="hidden" name="item_id" value="<?= htmlspecialchars($item['ItemId']) ?>">
-                        <input type="number" name="bid_amount"
-                               min="<?= $minNextBid ?>"
-                               step="1"
-                               placeholder="Min $<?= $minNextBid ?>" required>
-                        <button type="submit" class="btn btn-primary">Place Bid</button>
-                    </form>
+                    <?php if ($isCollector): ?>
+                        <form class="bid-form" method="POST" action="<?= $entry ?>?url=home/placeBid">
+                            <input type="hidden" name="item_id" value="<?= htmlspecialchars($item['ItemId']) ?>">
+                            <input type="hidden" name="category" value="<?= htmlspecialchars($selectedCategory) ?>">
+                            <input type="hidden" name="tag" value="<?= htmlspecialchars($selectedTag) ?>">
+                            <input type="number" name="bid_amount"
+                                   min="<?= $minNextBid ?>"
+                                   step="1"
+                                   placeholder="Min $<?= $minNextBid ?>" required>
+                            <button type="submit" class="btn btn-primary">Place Bid</button>
+                        </form>
+                    <?php elseif ($currentUser): ?>
+                        <div class="login-to-bid">Only Collector accounts can place bids.</div>
+                    <?php else: ?>
+                        <div class="login-to-bid">
+                            <span>Log in to place a bid.</span>
+                            <a href="<?= $entry ?>?url=user/login" class="btn btn-primary">Login to Bid</a>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="card-actions">
-                        <a href="bid-history.php?item_id=<?= urlencode($item['ItemId']) ?>" class="btn btn-secondary">
+                        <a href="<?= $entry ?>?url=home/bidHistory/<?= urlencode($item['ItemId']) ?>" class="btn btn-secondary">
                             View Bid History
                         </a>
                     </div>
