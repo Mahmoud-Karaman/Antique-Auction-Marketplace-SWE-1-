@@ -7,7 +7,7 @@ $activePage = $activePage ?? 'login';
 $errors = $errors ?? [];
 $old = $old ?? [];
 $flashSuccess = $flashSuccess ?? null;
-$entryPoint = '/Antique-Auction-Marketplace-SWE-1--main/Main_project/public/index.php';
+$entryPoint = BASE_URL . 'index.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
