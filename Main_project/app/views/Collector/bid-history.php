@@ -1,26 +1,24 @@
 <?php
-require_once __DIR__ . "/../../controllers/Collectorcontroller.php";
-
-$itemId = $_GET['item_id'] ?? '';
-$historyData = $controller->viewBidHistory($itemId);
-$item = $historyData['item'];
-$bids = $historyData['bids'];
+// البيانات جاية من HomeController::bidHistory
+$item         = $item ?? null;
+$bids         = $bids ?? [];
+$currentUser  = $currentUser ?? ($_SESSION['user'] ?? null);
+$activeCategory = null;
+$entry        = BASE_URL . 'index.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Bid History | Antique Auction</title>
-    <link rel="stylesheet" href="collector-style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style><?php include __DIR__ . '/collector-style.css'; ?></style>
 </head>
 <body>
 
-<header class="topbar">
-    <div class="brand-title">Antique Auction Marketplace</div>
-    <nav class="nav-links">
-        <a href="collector-dashboard.php">Back to Collector Wall</a>
-    </nav>
-</header>
+<?php include __DIR__ . '/partials-navbar.php'; ?>
+
+<main class="container" style="margin-bottom:0;margin-top:20px;padding-bottom:0"><a href="<?= $entry ?>?url=home/index" class="btn btn-secondary">&larr; Back to Home</a></main>
 
 <main class="container">
     <div class="panel">
